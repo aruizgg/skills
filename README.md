@@ -7,15 +7,18 @@ Skills para agentes de programación, agrupados por herramienta.
 | Herramienta | Skill | Qué hace |
 |---|---|---|
 | T3 Code | [montar-kanvas](T3scode/montar-kanvas/SKILL.md) | Instala [Kanvas](https://github.com/XMihura/Kanvas) en el proyecto si falta, lo inicia y lo abre dentro de T3 Code |
+| General | [actualizar-skills](General/actualizar-skills/SKILL.md) | Instala los skills nuevos de este repositorio y actualiza los que han cambiado, sin borrar los locales |
 
 ## Instalar
 
-En todos tus proyectos:
+La primera vez, en cada equipo:
 
 ```bash
-npx skills add aruizgg/skills --skill montar-kanvas -g
+npx skills add aruizgg/skills --skill '*' -g
 ```
 
-Sin `-g` se instala solo en el proyecto actual. Para actualizar: `npx skills update -g`.
+Si ya tienes un skill propio con el mismo nombre que uno de estos, el comando lo sobrescribe; exclúyelo con `--exclude <nombre>`.
+
+Después, pide a tu agente «actualizar skills».
 
 Created in [T3 Code](https://t3.codes).
