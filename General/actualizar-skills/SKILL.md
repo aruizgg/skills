@@ -19,7 +19,7 @@ npx --yes skills add aruizgg/skills --list
 
 El instalador sobrescribe sin avisar cualquier skill local que se llame igual que uno del repositorio. Por eso, antes de instalar, comprueba cada nombre de la lista:
 
-1. ¿Existe ya `~/.agents/skills/<nombre>` o `~/.claude/skills/<nombre>`? Si no, es nuevo.
+1. ¿Existe ya `<nombre>` en `~/.agents/skills/`, `~/.claude/skills/` o `~/.gemini/config/skills/`? Si no, es nuevo.
 2. Si existe, busca `skills.<nombre>.source` en `~/.agents/.skill-lock.json`. Si es `aruizgg/skills`, vino del repositorio y se puede actualizar.
 3. Si tiene otro origen, no aparece o no existe el archivo, es un **conflicto**: ese skill es local.
 
@@ -30,8 +30,10 @@ Guarda también el hash del `SKILL.md` de los que ya estaban, para saber despué
 Sin conflictos:
 
 ```
-npx --yes skills add aruizgg/skills --skill '*' -g -y
+npx --yes skills add aruizgg/skills --skill '*' --agent claude-code antigravity codex opencode -g -y
 ```
+
+No quites `--agent`: sin él, el instalador no crea el enlace en `~/.gemini/config/skills`, la única carpeta global de skills del usuario que lee el Antigravity (Gemini) de T3 Code.
 
 Con conflictos, añade `--exclude <nombre>` por cada uno. Instala el resto y pregunta al usuario qué hacer con los excluidos; no los sobrescribas sin su respuesta.
 
@@ -39,7 +41,7 @@ No uses `skills remove` ni `--prune`, ni borres carpetas de skills.
 
 ## 4. Informar
 
-Comprueba que cada skill instalado existe en `~/.agents/skills/` y di en pocas líneas:
+Comprueba que cada skill instalado existe en `~/.agents/skills/`, `~/.claude/skills/` y `~/.gemini/config/skills/`, y di en pocas líneas:
 
 - cuáles son nuevos, cuáles han cambiado y cuáles seguían igual;
 - los conflictos, si los hay;

@@ -14,7 +14,7 @@ Skills para agentes de programación, agrupados por herramienta.
 La primera vez, en cada equipo:
 
 ```bash
-npx skills add aruizgg/skills --skill '*' -g
+npx skills add aruizgg/skills --skill '*' --agent claude-code antigravity codex opencode -g
 ```
 
 Si ya tienes un skill propio con el mismo nombre que uno de estos, el comando lo sobrescribe; exclúyelo con `--exclude <nombre>`.
