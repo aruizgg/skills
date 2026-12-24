@@ -8,6 +8,7 @@ Skills para agentes de programación, agrupados por herramienta.
 |---|---|---|
 | T3 Code | [montar-kanvas](T3scode/montar-kanvas/SKILL.md) | Instala [Kanvas](https://github.com/XMihura/Kanvas) en el proyecto si falta, lo inicia y lo abre dentro de T3 Code |
 | General | [actualizar-skills](General/actualizar-skills/SKILL.md) | Instala los skills nuevos de este repositorio y actualiza los que han cambiado, sin borrar los locales |
+| General | [catch-up](General/catch-up/SKILL.md) | Pone al día un hilo antiguo (rebasa y resume en 15 segundos) o lo descarta, cierra y limpia si ya no hace falta |
 
 ## Instalar
 
