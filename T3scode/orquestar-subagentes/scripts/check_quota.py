@@ -343,7 +343,7 @@ def parse_antigravity_usage_payload(data: Dict[str, Any], now: datetime) -> Dict
     for grp in groups:
         if not isinstance(grp, dict):
             continue
-        haystack = f"{grp.get('id', '')} {grp.get('description', '')}".lower()
+        haystack = f"{grp.get('id', '')} {grp.get('name', '')} {grp.get('description', '')}".lower()
         if "gemini" in haystack:
             selected = grp
             break
@@ -365,12 +365,38 @@ def parse_antigravity_usage_payload(data: Dict[str, Any], now: datetime) -> Dict
     for b in buckets:
         if not isinstance(b, dict):
             continue
+        bwindow = str(b.get("window", "")).lower()
         bid = str(b.get("id", "")).lower()
+        bname = str(b.get("name", "")).lower()
         wsec = b.get("window_seconds") or b.get("windowSeconds")
-        if bid == "5h" or wsec == 18000:
+        if (
+            bwindow == "5h"
+            or bid == "5h"
+            or bid.endswith("-5h")
+            or "five hour" in bname
+            or "5-hour" in bname
+            or wsec == 18000
+        ):
             b5 = b
-        elif bid == "7d" or wsec == 604800:
+        elif (
+            bwindow in ("weekly", "7d")
+            or bid in ("7d", "weekly")
+            or bid.endswith("-weekly")
+            or bid.endswith("-7d")
+            or "weekly" in bname
+            or wsec == 604800
+        ):
             b7 = b
+
+    if b5 is None and b7 is None:
+        return {
+            "provider": "antigravity",
+            "available": False,
+            "status": "unavailable",
+            "score": None,
+            "sort_score": UNAVAILABLE_FALLBACK_SCORE,
+            "reason": "No se reconocieron los buckets de cuota en 'agy usage --json'",
+        }
 
     w5_active = False
     w5_rem_pct = 100.0
@@ -413,7 +439,7 @@ def parse_antigravity_usage_payload(data: Dict[str, Any], now: datetime) -> Dict
         "provider": "antigravity",
         "available": True,
         "source": "agy_usage_json",
-        "group_id": selected.get("id"),
+        "group_id": selected.get("id") or selected.get("name"),
         "status": scoring["status"],
         "score": scoring["score"],
         "sort_score": scoring["score"],
@@ -867,7 +893,68 @@ def run_self_test() -> int:
     claude_override = build_claude_quota(now, 75.0, 30.0, 80.0)
     assert claude_override["status"] == "use_first", claude_override
 
-    print("SELF-TEST OK: 6/6 pruebas superadas.")
+    # 7. Esquema real de 'agy usage --json' (name + window + id gemini-*) y fallo explicito si no reconoce buckets
+    real_agy = {
+        "status": "SUCCESS",
+        "command": {
+            "name": "usage",
+            "data": {
+                "groups": [
+                    {
+                        "name": "Gemini Models",
+                        "description": "Models within this group: Gemini Neon, Gemini Carbon, Gemini Helium, Gemini Hydrogen, Orchestrator (Neon), Orchestrator (Carbon)",
+                        "buckets": [
+                            {
+                                "id": "gemini-weekly",
+                                "name": "Weekly Limit Remaining",
+                                "window": "weekly",
+                                "remaining_fraction": 0.9147,
+                                "reset_time": "2026-12-30T20:31:59Z",
+                            },
+                            {
+                                "id": "gemini-5h",
+                                "name": "Five Hour Limit Remaining",
+                                "window": "5h",
+                                "remaining_fraction": 0.6739,
+                                "reset_time": "2026-12-27T18:08:12Z",
+                            },
+                        ],
+                    },
+                    {
+                        "name": "Claude and GPT models",
+                        "description": "Models within this group: Claude Opus 5.5, Claude Sonnet 5.5",
+                        "buckets": [
+                            {"id": "3p-weekly", "name": "Weekly Limit Remaining", "window": "weekly", "remaining_fraction": 1},
+                            {"id": "3p-5h", "name": "Five Hour Limit Remaining", "window": "5h", "remaining_fraction": 1},
+                        ],
+                    },
+                ]
+            },
+        },
+    }
+    parsed_real = parse_antigravity_usage_payload(real_agy, now)
+    assert parsed_real["available"] is True, parsed_real
+    assert parsed_real["group_id"] == "Gemini Models", parsed_real
+    assert parsed_real["short_term"]["active"] is True, parsed_real
+    assert round(parsed_real["short_term"]["remaining_pct"], 1) == 67.4, parsed_real
+    assert round(parsed_real["long_term"]["remaining_pct"], 1) == 91.5, parsed_real
+
+    unknown_agy = {
+        "command": {
+            "data": {
+                "groups": [
+                    {
+                        "name": "Gemini Models",
+                        "buckets": [{"id": "custom-bucket", "remaining_fraction": 0.5}],
+                    }
+                ]
+            }
+        }
+    }
+    parsed_unknown = parse_antigravity_usage_payload(unknown_agy, now)
+    assert parsed_unknown["available"] is False, parsed_unknown
+
+    print("SELF-TEST OK: 7/7 pruebas superadas.")
     return 0
 
 
