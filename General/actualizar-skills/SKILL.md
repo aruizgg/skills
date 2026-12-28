@@ -9,25 +9,26 @@ Trae a este equipo todos los skills de `aruizgg/skills`, para todos los proyecto
 
 La petición del usuario ya autoriza la instalación. Pregunta solo si hay un conflicto de nombres.
 
-## 1. Ver qué hay en el repositorio
+## 1. Comparar antes de instalar
+
+Ejecuta `estado.mjs`, que está junto a este archivo:
 
 ```
-npx --yes skills add aruizgg/skills --list
+node "<carpeta de este skill>/estado.mjs"
 ```
 
-## 2. Buscar conflictos de nombre
+Hace una sola petición a GitHub y clasifica cada skill:
 
-El instalador sobrescribe sin avisar cualquier skill local que se llame igual que uno del repositorio. Por eso, antes de instalar, comprueba cada nombre de la lista:
+- **nuevos**, **cambiados** e **incompletos** (falta el enlace de algún agente): hay que instalar.
+- **iguales**: ya están al día.
+- **conflictos**: hay un skill local con ese nombre que no vino de `aruizgg/skills`. El instalador lo sobrescribiría sin avisar.
+- **retirados**: ya no están en el repositorio, pero su copia local sigue instalada.
 
-1. ¿Existe ya `<nombre>` en `~/.agents/skills/`, `~/.claude/skills/` o `~/.gemini/config/skills/`? Si no, es nuevo.
-2. Si existe, busca `skills.<nombre>.source` en `~/.agents/.skill-lock.json`. Si es `aruizgg/skills`, vino del repositorio y se puede actualizar.
-3. Si tiene otro origen, no aparece o no existe el archivo, es un **conflicto**: ese skill es local.
+Si termina en `RESULTADO: al día`, no ejecutes el instalador: ve al punto 3.
 
-Guarda también el hash del `SKILL.md` de los que ya estaban, para saber después cuáles han cambiado.
+Si el script falla (sin red o límite de GitHub), usa `npx --yes skills add aruizgg/skills --list` y comprueba a mano los conflictos: un nombre que ya existe en `~/.agents/skills/`, `~/.claude/skills/` o `~/.gemini/config/skills/` y cuyo `skills.<nombre>.source` en `~/.agents/.skill-lock.json` no es `aruizgg/skills`.
 
-## 3. Instalar
-
-Sin conflictos:
+## 2. Instalar, solo si hace falta
 
 ```
 npx --yes skills add aruizgg/skills --skill '*' --agent claude-code antigravity codex opencode -g -y
@@ -39,12 +40,12 @@ Con conflictos, añade `--exclude <nombre>` por cada uno. Instala el resto y pre
 
 No uses `skills remove` ni `--prune`, ni borres carpetas de skills.
 
-## 4. Informar
+Después, ejecuta otra vez `estado.mjs`: debe decir `RESULTADO: al día`.
 
-Comprueba que cada skill instalado existe en `~/.agents/skills/`, `~/.claude/skills/` y `~/.gemini/config/skills/`, y di en pocas líneas:
+## 3. Informar
+
+Di en pocas líneas, con lo que dio la primera comparación:
 
 - cuáles son nuevos, cuáles han cambiado y cuáles seguían igual;
-- los conflictos, si los hay;
-- que los cambios se ven en un hilo nuevo.
-
-Si un skill se quitó del repositorio, su copia local sigue instalada. Menciónalo si lo detectas en `.skill-lock.json`, pero no la borres salvo que el usuario lo pida.
+- los conflictos y los retirados, si los hay. No borres los retirados salvo que el usuario lo pida;
+- si has instalado algo, que los cambios se ven en un hilo nuevo.
