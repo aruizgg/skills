@@ -10,6 +10,7 @@ Skills para agentes de programación, agrupados por herramienta.
 | T3 Code | [orquestar-subagentes](T3scode/orquestar-subagentes/SKILL.md) | Enruta subagentes desde Orchestrator (Neon) por nivel mínimo de inteligencia, escalado automático y cuota/reset en vivo |
 | General | [actualizar-skills](General/actualizar-skills/SKILL.md) | Instala los skills nuevos de este repositorio y actualiza los que han cambiado, sin borrar los locales |
 | General | [catch-up](General/catch-up/SKILL.md) | Pone al día un hilo antiguo (rebasa y resume en 15 segundos) o lo descarta, cierra y limpia si ya no hace falta |
+| General | [trabajo-pesado](General/trabajo-pesado/SKILL.md) | Mide la CPU y la RAM antes de lanzar trabajo pesado y limita cuánto se ejecuta a la vez |
 
 ## Instalar
 
